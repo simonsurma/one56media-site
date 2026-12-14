@@ -1,0 +1,14 @@
+{
+  "name": "one56 media",
+  "short_name": "one56",
+  "description": "Sprzedaż, procesy, wdrożenia - porządek w firmie, który widać w sprzedaży.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F0F2F8",
+  "theme_color": "#2B37F0",
+  "lang": "pl",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
