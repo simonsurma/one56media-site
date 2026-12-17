@@ -327,6 +327,8 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .success h3{font-size:1.3rem;margin-bottom:.7rem}
 .success p{font-size:.92rem;color:var(--ink-soft);margin-bottom:1rem}
 .success a{color:var(--accent-ink)}
+.success a.btn-solid,.success .btn-solid{color:#fff}
+.success a.btn-ghost,.success .btn-ghost{color:var(--ink)}
 .success-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}
 .draft{background:var(--ground);border:1px solid var(--line);border-radius:4px;padding:.9rem 1rem;
   font:0.8rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-soft);
@@ -1085,15 +1087,16 @@ html.doc-open,html.doc-open body{overflow:hidden}
           <button type="submit" class="btn btn-solid btn-submit">Wyślij zgłoszenie
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <p class="form-foot">Po wysłaniu zobaczysz gotową treść zgłoszenia: skopiujesz ją jednym kliknięciem albo wyślesz je ze swojej skrzynki. Dane trafiają wyłącznie do one56 media.</p>
+          <p class="form-foot">Po wysłaniu zobaczysz gotową treść zgłoszenia — wyślesz ją jednym kliknięciem na WhatsApp albo skopiujesz do własnej skrzynki. Dane trafiają wyłącznie do one56 media.</p>
         </form>
 
         <div class="success" id="success" role="status" aria-live="polite">
           <h3 id="successTitle">Zgłoszenie gotowe</h3>
-          <p id="successText">Treść poniżej jest gotowa do wysłania. Skopiuj ją i wyślij na <a href="mailto:info@one56media.com">info@one56media.com</a> — albo kliknij „Otwórz w programie pocztowym”, a wiadomość podstawi się sama.</p>
+          <p id="successText">Najszybciej: kliknij „Wyślij na WhatsApp” — otworzy czat z gotową treścią na numer +48 792 030 878. Możesz też skopiować treść poniżej i wysłać ją na <a href="mailto:info@one56media.com">info@one56media.com</a>.</p>
           <pre class="draft" id="draft" tabindex="0"></pre>
           <div class="success-actions">
-            <button type="button" class="btn btn-solid" id="copyBtn">Kopiuj treść</button>
+            <a class="btn btn-solid" id="waLink" href="#" target="_blank" rel="noopener">Wyślij na WhatsApp</a>
+            <button type="button" class="btn btn-ghost" id="copyBtn">Kopiuj treść</button>
             <a class="btn btn-ghost" href="mailto:info@one56media.com" id="mailtoLink">Otwórz w programie pocztowym</a>
           </div>
           <p class="form-foot" id="copyNote" aria-live="polite"></p>
@@ -1372,9 +1375,15 @@ html.doc-open,html.doc-open body{overflow:hidden}
       "I agree to be contacted about this enquiry. The data will be used only to reply. *",
     "Zgoda jest potrzebna, żeby móc odpowiedzieć.": "Consent is needed so I can reply.",
     "Wyślij zgłoszenie": "Send enquiry",
-    "Po wysłaniu zobaczysz gotową treść zgłoszenia: skopiujesz ją jednym kliknięciem albo wyślesz je ze swojej skrzynki. Dane trafiają wyłącznie do one56 media.":
-      "After sending you will see the finished enquiry text: copy it in one click or send it from your own mailbox. The data goes only to one56 media.",
+    "Po wysłaniu zobaczysz gotową treść zgłoszenia — wyślesz ją jednym kliknięciem na WhatsApp albo skopiujesz do własnej skrzynki. Dane trafiają wyłącznie do one56 media.":
+      "After sending you will see the finished enquiry text — send it on WhatsApp in one click or copy it to your own mailbox. The data goes only to one56 media.",
     "Zgłoszenie gotowe": "Enquiry ready",
+    "Wyślij na WhatsApp": "Send on WhatsApp",
+    "Najszybciej: kliknij „Wyślij na WhatsApp” — otworzy czat z gotową treścią na numer +48 792 030 878. Możesz też skopiować treść poniżej i wysłać ją na":
+      "Fastest: click Send on WhatsApp — it opens a chat with the ready message to +48 792 030 878. You can also copy the text below and send it to",
+    "Najszybciej: kliknij „Wyślij na WhatsApp” — otworzy czat z gotową treścią. Możesz też skopiować treść i wysłać ją na":
+      "Fastest: click Send on WhatsApp — it opens a chat with the ready message. You can also copy the text and send it to",
+    " albo kliknąć „Otwórz w programie pocztowym”.": " or click Open in mail app.",
     "Treść poniżej jest gotowa do wysłania. Skopiuj ją i wyślij na": "The text below is ready. Copy it and send it to",
     "— albo kliknij „Otwórz w programie pocztowym”, a wiadomość podstawi się sama.": "— or click Open in mail app and the message is pre-filled.",
     "Kopiuj treść": "Copy text",
@@ -1556,6 +1565,7 @@ html.doc-open,html.doc-open body{overflow:hidden}
   var form = document.getElementById('briefForm');
   var success = document.getElementById('success');
   var mailtoLink = document.getElementById('mailtoLink');
+  var waLink = document.getElementById('waLink');
   var copyBtn = document.getElementById('copyBtn');
   var copyNote = document.getElementById('copyNote');
   var draftEl = document.getElementById('draft');
@@ -1563,6 +1573,7 @@ html.doc-open,html.doc-open body{overflow:hidden}
   var successText = document.getElementById('successText');
   var lastMailto = '';
   var lastText = '';
+  var WA_PHONE = '48792030878';
   /* AUTOMATYCZNA WYSYŁKA: wpisz tu adres endpointu (np. https://formspree.io/f/abcdwxyz),
      a zgłoszenia będą trafiać prosto na skrzynkę, bez kopiowania. Puste = tryb kopiowania. */
   var FORM_ENDPOINT = '';
@@ -1631,6 +1642,7 @@ html.doc-open,html.doc-open body{overflow:hidden}
                  '&body=' + encodeURIComponent(lastText);
 
     mailtoLink.setAttribute('href', lastMailto);
+    if (waLink) waLink.setAttribute('href', 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(lastText));
     draftEl.textContent = lastText;
 
     function showDraft(title, text) {
@@ -1659,16 +1671,16 @@ html.doc-open,html.doc-open body{overflow:hidden}
       }).then(function (r) {
         if (!r.ok) throw new Error('bad status');
         showDraft(T('Dziękuję — zgłoszenie wysłane.', 'Thank you — your enquiry has been sent.'),
-          T('Odpowiem na podany adres e-mail w ciągu 24 godzin w dni robocze.', 'I will reply to your email within 24 hours on business days.'));
+          T('Odpowiem na podany adres e-mail w ciągu 24 godzin w dni robocze. Kopia treści jest poniżej — możesz ją też wysłać na WhatsApp.', 'I will reply to your email within 24 hours on business days. A copy of the text is below — you can also send it on WhatsApp.'));
       }).catch(function () {
         showDraft(T('Nie udało się wysłać automatycznie', 'Could not send automatically'),
-          T('Treść poniżej jest gotowa — skopiuj ją i wyślij na', 'The text below is ready — copy it and send it to') + ' <a href="mailto:info@one56media.com">info@one56media.com</a>.');
+          T('Wyślij zgłoszenie jednym kliknięciem przez „Wyślij na WhatsApp” albo skopiuj treść poniżej i wyślij ją na', 'Send the enquiry in one click with Send on WhatsApp or copy the text below and send it to') + ' <a href="mailto:info@one56media.com">info@one56media.com</a>.');
       });
     } else {
       showDraft(T('Zgłoszenie gotowe', 'Enquiry ready'),
-        T('Treść poniżej jest gotowa do wysłania. Skopiuj ją i wyślij na', 'The text below is ready. Copy it and send it to') +
+        T('Najszybciej: kliknij „Wyślij na WhatsApp” — otworzy czat z gotową treścią. Możesz też skopiować treść i wysłać ją na', 'Fastest: click Send on WhatsApp — it opens a chat with the ready message. You can also copy the text and send it to') +
         ' <a href="mailto:info@one56media.com">info@one56media.com</a>' +
-        T(' — albo kliknij „Otwórz w programie pocztowym”, a wiadomość podstawi się sama.', ' — or click Open in mail app and the message is pre-filled.'));
+        T(' albo kliknąć „Otwórz w programie pocztowym”.', ' or click Open in mail app.'));
     }
   });
 
